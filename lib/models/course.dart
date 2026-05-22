@@ -4,6 +4,7 @@ class Course {
   final String city;
   final String university;
   final String courseName;
+  final String field;
   final String language;
   final String requirements;
   final String intake;
@@ -16,6 +17,7 @@ class Course {
     required this.city,
     required this.university,
     required this.courseName,
+    required this.field,
     required this.language,
     required this.requirements,
     required this.intake,
@@ -29,6 +31,7 @@ class Course {
         city: json['city'] as String? ?? '',
         university: json['university'] as String? ?? '',
         courseName: json['course_name'] as String? ?? '',
+        field: json['field'] as String? ?? '',
         language: json['language'] as String? ?? '',
         requirements: json['requirements'] as String? ?? '',
         intake: json['intake'] as String? ?? '',
@@ -41,6 +44,7 @@ class Course {
         'city': city,
         'university': university,
         'course_name': courseName,
+        'field': field,
         'language': language,
         'requirements': requirements,
         'intake': intake,

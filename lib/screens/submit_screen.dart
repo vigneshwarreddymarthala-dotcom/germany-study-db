@@ -1,6 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+const _engineeringFields = [
+  'Computer Science',
+  'Software Engineering',
+  'Data Science & AI',
+  'Electrical Engineering',
+  'Mechanical Engineering',
+  'Automotive Engineering',
+  'Civil Engineering',
+  'Chemical Engineering',
+  'Aerospace Engineering',
+  'Biomedical Engineering',
+  'Industrial Engineering',
+  'Robotics & Automation',
+  'Environmental Engineering',
+  'Information Technology',
+  'Electronics & Communication',
+  'Other',
+];
+
 const _germanStates = [
   'Baden-Württemberg',
   'Bayern',
@@ -38,6 +57,7 @@ class _SubmitScreenState extends State<SubmitScreen> {
   final _pageLinkCtrl = TextEditingController();
 
   String _state = 'Bayern';
+  String _field = 'Computer Science';
   String _language = 'English';
   String _intake = 'Winter';
   bool _submitting = false;
@@ -63,6 +83,7 @@ class _SubmitScreenState extends State<SubmitScreen> {
         'city': _cityCtrl.text.trim(),
         'university': _universityCtrl.text.trim(),
         'course_name': _courseNameCtrl.text.trim(),
+        'field': _field,
         'language': _language,
         'requirements': _requirementsCtrl.text.trim(),
         'intake': _intake,
@@ -161,6 +182,18 @@ class _SubmitScreenState extends State<SubmitScreen> {
                       hintText: 'e.g. Computer Science M.Sc.'),
                   validator: (v) =>
                       v == null || v.trim().isEmpty ? 'Required' : null,
+                ),
+                const SizedBox(height: 16),
+                _Label('Engineering Field'),
+                DropdownButtonFormField<String>(
+                  initialValue: _field,
+                  decoration: const InputDecoration(),
+                  items: _engineeringFields
+                      .map((f) => DropdownMenuItem(value: f, child: Text(f)))
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) _field = v;
+                  },
                 ),
                 const SizedBox(height: 16),
                 _Label('Language'),

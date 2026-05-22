@@ -7,6 +7,26 @@ import '../widgets/course_card.dart';
 import 'admin_screen.dart';
 import 'submit_screen.dart';
 
+const _engineeringFields = [
+  'All Fields',
+  'Computer Science',
+  'Software Engineering',
+  'Data Science & AI',
+  'Electrical Engineering',
+  'Mechanical Engineering',
+  'Automotive Engineering',
+  'Civil Engineering',
+  'Chemical Engineering',
+  'Aerospace Engineering',
+  'Biomedical Engineering',
+  'Industrial Engineering',
+  'Robotics & Automation',
+  'Environmental Engineering',
+  'Information Technology',
+  'Electronics & Communication',
+  'Other',
+];
+
 const _germanStates = [
   'All States',
   'Baden-Württemberg',
@@ -44,6 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String _selectedState = 'All States';
   String _selectedLanguage = 'All';
   String _selectedIntake = 'All';
+  String _selectedField = 'All Fields';
 
   @override
   void initState() {
@@ -86,6 +107,9 @@ class _HomeScreenState extends State<HomeScreen> {
       }
       if (_selectedIntake != 'All' &&
           c.intake.toLowerCase() != _selectedIntake.toLowerCase()) {
+        return false;
+      }
+      if (_selectedField != 'All Fields' && c.field != _selectedField) {
         return false;
       }
       return true;
@@ -141,9 +165,11 @@ class _HomeScreenState extends State<HomeScreen> {
             selectedState: _selectedState,
             selectedLanguage: _selectedLanguage,
             selectedIntake: _selectedIntake,
+            selectedField: _selectedField,
             onStateChanged: (v) => setState(() => _selectedState = v),
             onLanguageChanged: (v) => setState(() => _selectedLanguage = v),
             onIntakeChanged: (v) => setState(() => _selectedIntake = v),
+            onFieldChanged: (v) => setState(() => _selectedField = v),
           ),
         ),
       ),
@@ -261,17 +287,21 @@ class _FilterBar extends StatelessWidget {
   final String selectedState;
   final String selectedLanguage;
   final String selectedIntake;
+  final String selectedField;
   final ValueChanged<String> onStateChanged;
   final ValueChanged<String> onLanguageChanged;
   final ValueChanged<String> onIntakeChanged;
+  final ValueChanged<String> onFieldChanged;
 
   const _FilterBar({
     required this.selectedState,
     required this.selectedLanguage,
     required this.selectedIntake,
+    required this.selectedField,
     required this.onStateChanged,
     required this.onLanguageChanged,
     required this.onIntakeChanged,
+    required this.onFieldChanged,
   });
 
   @override
@@ -286,6 +316,12 @@ class _FilterBar extends StatelessWidget {
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
+          _FilterChip(
+            value: selectedField,
+            items: _engineeringFields,
+            onChanged: onFieldChanged,
+          ),
+          const SizedBox(width: 8),
           _FilterChip(
             value: selectedState,
             items: _germanStates,
