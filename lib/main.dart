@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'screens/admin_screen.dart';
+import 'screens/donotdo_feed_screen.dart';
 import 'screens/home_screen.dart';
-import 'screens/submit_screen.dart';
+import 'screens/login_screen.dart';
 
 const _supabaseUrl = 'https://pzfuhlezkyxgehuuknej.supabase.co';
 const _supabaseAnonKey =
@@ -27,25 +28,24 @@ class GermanyStudyApp extends StatelessWidget {
       title: 'GermanyStudyDB',
       debugShowCheckedModeBanner: false,
       theme: _theme(),
-      initialRoute: _startRoute(),
+      home: _startWidget(),
       onGenerateRoute: (settings) => switch (settings.name) {
-        '/admin' =>
-          MaterialPageRoute(builder: (_) => const AdminScreen()),
-        '/submit' =>
-          MaterialPageRoute(builder: (_) => const SubmitScreen()),
-        _ => MaterialPageRoute(builder: (_) => const HomeScreen()),
+        '/admin' => MaterialPageRoute(builder: (_) => const AdminScreen()),
+        '/courses' => MaterialPageRoute(builder: (_) => const HomeScreen()),
+        _ => MaterialPageRoute(builder: (_) => const _AuthGate()),
       },
     );
   }
 
-  String _startRoute() {
+  Widget _startWidget() {
     if (kIsWeb) {
       final path = Uri.base.fragment.isNotEmpty
           ? Uri.base.fragment
           : Uri.base.path;
-      if (path.startsWith('/admin')) return '/admin';
+      if (path.startsWith('/admin')) return const AdminScreen();
+      if (path.startsWith('/courses')) return const HomeScreen();
     }
-    return '/';
+    return const _AuthGate();
   }
 
   ThemeData _theme() {
@@ -83,7 +83,8 @@ class GermanyStudyApp extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Color(0xFF1A73E8), width: 1.5),
+          borderSide:
+              const BorderSide(color: Color(0xFF1A73E8), width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
@@ -99,14 +100,31 @@ class GermanyStudyApp extends StatelessWidget {
           disabledBackgroundColor: const Color(0xFFCCCCCC),
           padding:
               const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8)),
           textStyle: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w500,
           ),
         ),
       ),
+    );
+  }
+}
+
+class _AuthGate extends StatelessWidget {
+  const _AuthGate();
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<AuthState>(
+      stream: Supabase.instance.client.auth.onAuthStateChange,
+      builder: (context, snapshot) {
+        final session = snapshot.data?.session ??
+            Supabase.instance.client.auth.currentSession;
+        if (session != null) return const DoNotDoFeedScreen();
+        return const LoginScreen();
+      },
     );
   }
 }
