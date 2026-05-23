@@ -59,16 +59,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
       final userId = res.user?.id;
       if (userId == null) {
-        throw Exception('Signup failed. Check your email for confirmation.');
+        throw Exception('Signup failed — try again.');
       }
 
-      await Supabase.instance.client.from('profiles').insert({
-        'id': userId,
-        'university': _universityCtrl.text.trim(),
-        'course': _course,
-        'language': _language,
-        'intake': _intake,
-      });
+      // Save profile (best-effort; silently skip if table not yet created)
+      try {
+        await Supabase.instance.client.from('profiles').insert({
+          'id': userId,
+          'university': _universityCtrl.text.trim().isEmpty
+              ? 'Unknown University'
+              : _universityCtrl.text.trim(),
+          'course': _course,
+          'language': _language,
+          'intake': _intake,
+        });
+      } catch (_) {}
+
+      // Auth state change will auto-navigate via _AuthGate
     } on AuthException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -160,14 +167,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 20),
                 const Divider(color: Color(0xFFF0F0F0)),
                 const SizedBox(height: 16),
-                _label('University Name'),
+                _label('University Name (optional for now)'),
                 TextFormField(
                   controller: _universityCtrl,
                   decoration:
                       const InputDecoration(hintText: 'e.g. TU Munich'),
                   textCapitalization: TextCapitalization.words,
-                  validator: (v) =>
-                      v == null || v.trim().isEmpty ? 'Required' : null,
                 ),
                 const SizedBox(height: 16),
                 _label('Course / Field'),
